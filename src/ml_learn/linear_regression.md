@@ -4,26 +4,14 @@
 
 | Symbol | Name | Meaning |
 |---|---|---|
-| `m` | number of examples | how many rows of training data (cities, houses) |
-| `n` | number of features | inputs per example (1 for part 1, 2 for part 2) |
-| `x⁽ⁱ⁾` | input | features of the i-th training example |
-| `xⱼ⁽ⁱ⁾` | feature j | value of feature j in example i |
-| `x₀` | intercept feature | always 1, so θ₀ acts like any other weight |
-| `y⁽ⁱ⁾` | target | the true output of example i (profit, price) |
-| `θ` | parameters | the vector of weights the model learns |
-| `θ₀` | intercept | prediction when all features are 0 |
-| `θ₁, …, θₙ` | weights / slopes | change in prediction per unit of each feature |
+| `m`, `n` | examples, features | rows of training data; inputs per example |
+| `x⁽ⁱ⁾`, `y⁽ⁱ⁾` | input, target | features and true output of example i |
+| `θ` | parameters | weights the model learns; `θ₀` is the intercept |
 | `h_θ(x)` | hypothesis | the model's prediction for input x |
 | `J(θ)` | cost | average squared prediction error, to be minimized |
 | `α` | learning rate | step size of gradient descent |
-| `X` | design matrix | m × (n+1) matrix, one example per row, first column all 1s |
-| `y` (vector) | target vector | all m targets stacked, length m |
-| `Xᵀ` | transpose | X with rows and columns swapped |
-| `(XᵀX)⁻¹` | inverse | matrix inverse used in the normal equation |
-| `μⱼ` | mean | training mean of feature j |
-| `σⱼ` | standard deviation | training spread of feature j |
-| `:=` | assignment | "update to", not an equation |
-| `Σ` | sum | add up the terms over i = 1 … m |
+| `X` | design matrix | m × (n+1), one example per row, first column all 1s |
+| `μⱼ`, `σⱼ` | mean, standard deviation | training statistics of feature j |
 
 ## 1. One variable
 
@@ -47,8 +35,6 @@ Vectorized:
 
 ![Vectorized gradient descent update](../../data/ex1/images/math/eq_gradient_descent_vec.png)
 
-Result: the fitted line `h_θ(x)` over the data.
-
 ![Training data with the fitted line](../../data/ex1/images/ex1_fig_fit.png)
 
 **Cost surface.** `J(θ)` is bowl-shaped with a single global minimum, at the `(θ₀, θ₁)` that gradient descent converges to.
@@ -59,17 +45,17 @@ Result: the fitted line `h_θ(x)` over the data.
 
 ## 2. Multiple variables
 
-Features `x₁, …, xₙ` (size, bedrooms), target `y` (price). The hypothesis, cost, and update rule keep the same form, with `X ∈ ℝ^(m×(n+1))`:
+Features `x₁, …, xₙ` (size, bedrooms), target `y` (price). Cost and update rule keep the same form, with `X ∈ ℝ^(m×(n+1))`:
 
 ![Hypothesis for multiple variables](../../data/ex1/images/math/eq_hypothesis_multi.png)
 
-**Feature normalization.** For each feature `j`, with training mean `μⱼ` and standard deviation `σⱼ`:
+**Feature normalization.** For each feature `j`, with training mean `μⱼ` and sample standard deviation `σⱼ` (`ddof = 1`):
 
 ![Feature normalization](../../data/ex1/images/math/eq_feature_normalization.png)
 
 A new input is scaled with the same `μⱼ, σⱼ` before predicting.
 
-**Learning rate.** Too small `α` converges slowly. Too large `α` makes `J` grow or diverge.
+**Learning rate.** Too small `α` converges slowly. Too large `α` makes `J` grow or diverge. Every rate starts from `θ = 0`.
 
 ![Convergence of gradient descent at alpha = 0.01](../../data/ex1/images/ex1_fig_convergence.png)
 
@@ -78,3 +64,13 @@ A new input is scaled with the same `μⱼ, σⱼ` before predicting.
 **Normal equation** (closed form, no scaling or iteration needed, but `X` still includes the column of ones):
 
 ![Normal equation](../../data/ex1/images/math/eq_normal_equation.png)
+
+## Reference values
+
+| Quantity | Value |
+|---|---|
+| `J(θ)` at `θ = [0, 0]`, part 1 | about 32.07 |
+| `θ` after 1500 steps, `α = 0.01`, part 1 | about `[-3.63, 1.17]` |
+| price of 1650 sq-ft, 3 bedroom house, normal equation | about \$293,081 |
+
+Values are from the course exercise; check them against your own output.

@@ -1,8 +1,8 @@
 # In-order
-Linear Regression
-Logistic Regression
-Multi-class Classification and Neural Networks
-Neural Networks Learning
-Regularized Linear Regression and Bias v.s. Variance
-Support Vector Machines
-K-means Clustering and Principal Component Analysis
+- [x]  Linear Regression
+- [x] Logistic Regression
+- [x] Multi-class Classification and Neural Networks
+- [x] Neural Networks Learning
+- [x] Regularized Linear Regression and Bias v.s. Variance
+- [x] Support Vector Machines
+- [ ] K-means Clustering and Principal Component Analysis
