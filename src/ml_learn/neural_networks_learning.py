@@ -1,4 +1,4 @@
-"""Exercise 4: neural network learning (backpropagation)."""
+"""Neural network learning (backpropagation)."""
 
 lazy from collections.abc import Callable
 
@@ -33,8 +33,8 @@ def display_data(X: Matrix, n_rows: int = 10, n_cols: int = 10, *, shuffle: bool
     fig.subplots_adjust(hspace=0, wspace=0)
 
 
-display_data(X)
-plt.show()
+# display_data(X)
+# plt.show()
 
 
 # --- Helpers ---
@@ -43,6 +43,7 @@ def add_bias(a: Matrix) -> Matrix:
     return np.hstack((np.ones((a.shape[0], 1)), a))
 
 
+# NOTE: np.exp(-z) overflows for very negative z (RuntimeWarning). scipy.special.expit is safe.
 def sigmoid(z: Matrix) -> Matrix:
     """Sigmoid g(z) = 1 / (1 + e^-z), applied element-wise."""
     return 1 / (1 + np.exp(-z))
@@ -94,7 +95,7 @@ def cost_and_gradient(
 ) -> tuple[float, Vector]:
     """Regularized cost J and its gradient, computed with backpropagation."""
     m = X.shape[0]
-    eps = 1e-15  # keeps log(1 - h) finite when h rounds to 1
+    eps = 1e-15  # keeps both logs finite when h rounds to 0 or 1
 
     # feedforward
     a1 = add_bias(X)  # (m, 401)
@@ -114,9 +115,9 @@ def cost_and_gradient(
     theta2_grad[:, 1:] += lam / m * theta2[:, 1:]
 
     # cost: log loss over all outputs, plus the penalty on the non-bias weights
-    log_loss = np.sum(np.log(h) * Y) + np.sum(np.log(1 - h + eps) * (1 - Y))
+    log_loss = np.sum(np.log(h + eps) * Y) + np.sum(np.log(1 - h + eps) * (1 - Y))
     penalty = lam / 2 * (np.sum(theta1[:, 1:] ** 2) + np.sum(theta2[:, 1:] ** 2))
-    cost = -1 / m * (log_loss - penalty)
+    cost = float(-log_loss / m + penalty / m)
 
     return cost, unroll(theta1_grad, theta2_grad)
 
@@ -136,16 +137,16 @@ def nn_cost_function(
 
 
 J, grad = nn_cost_function(nn_params, input_layer_size, hidden_layer_size, num_labels, X, Y, 0)
-print(f"Cost at the pretrained parameters (lambda = 0): {J:.6f}")
+print(f"Cost at the pretrained parameters (lambda = 0): {J:.6f}")  # about 0.287629
 
 # --- 1.4 Regularized cost function ---
 J, grad = nn_cost_function(nn_params, input_layer_size, hidden_layer_size, num_labels, X, Y, 1)
 print(f"Cost at the pretrained parameters (lambda = 1): {J:.6f}, gradient shape {grad.shape}")
+# about 0.383770
 
 
 # --- 2.1 Sigmoid gradient ---
-
-print(f"sigmoid_gradient(0) = {sigmoid_gradient(0)}")  # exactly 0.25
+print(f"sigmoid_gradient(0) = {sigmoid_gradient(np.array(0.0))}")  # exactly 0.25
 
 
 # --- 2.2 Random initialization ---
@@ -154,7 +155,8 @@ def rand_initialize_weights(
 ) -> Matrix:
     """Random weights, uniform in [-epsilon, epsilon], to break the symmetry between units.
 
-    A rule of thumb is epsilon = sqrt(6) / sqrt(l_in + l_out), about 0.12 for this network.
+    Rule of thumb: epsilon = sqrt(6) / sqrt(l_in + l_out). That is about 0.12 for the
+    400 -> 25 layer but about 0.41 for 25 -> 10. The exercise uses 0.12 for both.
 
     Args:
         l_in: number of units in the layer before (without the bias unit).
