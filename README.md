@@ -5,4 +5,4 @@
 - [x] Neural Networks Learning
 - [x] Regularized Linear Regression and Bias v.s. Variance
 - [x] Support Vector Machines
-- [ ] K-means Clustering and Principal Component Analysis
+- [x] K-means Clustering and Principal Component Analysis
