@@ -266,4 +266,5 @@ print(f"Training set accuracy: {np.mean(pred == y) * 100:.2f}%")
 # --- 3. Visualizing the hidden layer ---
 # each hidden unit's 400 input weights, shown as a 20x20 image
 display_data(theta1[:, 1:], n_rows=5, n_cols=5, shuffle=False)
+plt.suptitle("Hidden layer weights (25 units)")
 plt.show()

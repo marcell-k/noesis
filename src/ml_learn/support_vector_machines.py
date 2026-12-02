@@ -30,10 +30,14 @@ def plot_data(X: Array, y: Array) -> None:
 
     # plot positive (i.e., accepted) points
     plt.figure()
-    plt.plot(X[pos, 0], X[pos, 1], "+", color="k", ms=7, mew=2)
+    plt.plot(X[pos, 0], X[pos, 1], "+", color="k", ms=7, mew=2, label="Positive")
 
     # plot negative (i.e., not accepted) points
-    plt.plot(X[neg, 0], X[neg, 1], "o", color="y", ms=7)
+    plt.plot(X[neg, 0], X[neg, 1], "o", color="y", ms=7, label="Negative")
+
+    plt.xlabel("x1")
+    plt.ylabel("x2")
+    plt.legend(loc="best")
 
 
 def visualize_boundary(X: Array, y: Array, clf: SVC) -> None:
@@ -50,7 +54,7 @@ def visualize_boundary(X: Array, y: Array, clf: SVC) -> None:
         this_X = np.vstack((X1[:, i], X2[:, i])).T
         vals[:, i] = clf.predict(this_X)
 
-    plt.contour(X1, X2, vals, [0, 0])
+    plt.contour(X1, X2, vals, levels=[0])
 
 
 # --- 1.1 Linear and 1.2 Gaussian kernel ---
@@ -61,6 +65,7 @@ def compute(file_path: str, kernel: str = "rbf") -> None:
     y = np.array(a["y"].flatten(), np.float64)
 
     plot_data(X, y)
+    plt.title("Data")
     plt.show()
 
     sigma = 0.1

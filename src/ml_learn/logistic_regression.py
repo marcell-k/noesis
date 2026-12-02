@@ -269,4 +269,5 @@ for ct, lam in enumerate(lams):
 
     plot_decision_boundary_2(theta, X, y)
     plt.title(f"lambda = {lam:g}, train accuracy = {np.mean(p == y) * 100:3.3f}")
+fig.suptitle("Decision boundary for different lambda")
 plt.show()
