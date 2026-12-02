@@ -1,7 +1,10 @@
-from collections import OrderedDict
+"""Support vector machines and spam classification."""
+
+import re
 from pathlib import Path
 
 import matplotlib.pyplot as plt
+import nltk
 import numpy as np
 import scipy.io as si
 from numpy.typing import NDArray
@@ -13,10 +16,14 @@ plt.rcParams["axes.labelsize"] = 12
 
 type Array = NDArray[np.float64]
 
+# NOTE: all paths are relative, run from the repo root.
+# TODO: script runs on import, no main() guard.
+
 # --- 1. Support Vector Machines ---
 
 
 def plot_data(X: Array, y: Array) -> None:
+    """Scatter positive (+) and negative (o) examples in a new figure."""
     # get indices of 1 and 0 y values
     pos = y == 1
     neg = y == 0
@@ -29,8 +36,9 @@ def plot_data(X: Array, y: Array) -> None:
     plt.plot(X[neg, 0], X[neg, 1], "o", color="y", ms=7)
 
 
-def visualize_boundary(X: Array, y: Array, clf):
-    # plot data on top of bounary
+def visualize_boundary(X: Array, y: Array, clf: SVC) -> None:
+    """Draw the data and the classifier's decision boundary."""
+    # plot data on top of boundary
     plot_data(X, y)
 
     # make classification predictions over a grid of values
@@ -45,53 +53,39 @@ def visualize_boundary(X: Array, y: Array, clf):
     plt.contour(X1, X2, vals, [0, 0])
 
 
-# --- 1.2 Gaussian Kernel ---
-def compute(file_path: str):
+# --- 1.1 Linear and 1.2 Gaussian kernel ---
+def compute(file_path: str, kernel: str = "rbf") -> None:
+    """Plot a 2-D dataset, then fit and draw SVMs with C = 1 and C = 100 (sigma = 0.1)."""
     a = si.loadmat(file_path)
     X = np.array(a["X"], np.float64)
     y = np.array(a["y"].flatten(), np.float64)
-    X = a["X"]
-    y = a["y"].flatten()
-    is_xval = False
-    if "Xval" in a:
-        Xval = a["Xval"]
-        yval = a["yval"].flatten()
-        is_xval = True
+
     plot_data(X, y)
     plt.show()
 
-    C = 1
     sigma = 0.1
-    gamma = 1 / 2 / sigma**2
+    gamma = 1 / 2 / sigma**2  # ignored by the linear kernel
 
-    # train SVM with gaussian kernel
-    clf = SVC(C=C, kernel="rbf", gamma=gamma)
-    clf.fit(X, y)
+    for C in (1, 100):
+        clf = SVC(C=C, kernel=kernel, gamma=gamma)
+        clf.fit(X, y)
 
-    visualize_boundary(X, y, clf)
-    plt.title(f"C={C:f}")
-
-    C = 100
-    sigma = 0.1
-    gamma = 1 / 2 / sigma**2
-
-    # train SVM with gaussian kernel
-    clf = SVC(C=C, kernel="rbf", gamma=gamma)
-    clf.fit(X, y)
-
-    if is_xval:
-        p = clf.predict(Xval)
-        print(np.mean(p != yval))
+        # validation error, only datasets with a validation set
+        if "Xval" in a:
+            p = clf.predict(a["Xval"])
+            print(np.mean(p != a["yval"].flatten()))
 
         visualize_boundary(X, y, clf)
         plt.title(f"C={C:f}")
+    plt.show()
 
 
-compute("data/ex6/ex6data1.mat")
+compute("data/ex6/ex6data1.mat", kernel="linear")  # was rbf, notes use a linear kernel here
 compute("data/ex6/ex6data2.mat")
 compute("data/ex6/ex6data3.mat")
 
-a = si.loadmat("ex6_octave/ex6data3.mat")
+# --- 1.2.3 Dataset 3: choose C and sigma on the validation set ---
+a = si.loadmat("data/ex6/ex6data3.mat")  # was ex6_octave/, not in the repo
 X = a["X"]
 y = a["y"].flatten()
 Xval = a["Xval"]
@@ -101,8 +95,8 @@ sigmas = [0.01, 0.03, 0.1, 0.3, 1, 3, 10, 30]
 
 pmat = np.zeros((len(Cs) ** 2, 3))
 ct = 0
-for _ii, C in enumerate(Cs):
-    for _jj, sigma in enumerate(sigmas):
+for C in Cs:
+    for sigma in sigmas:
         gamma = 1 / 2 / sigma**2
 
         # train SVM with gaussian kernel
@@ -118,8 +112,7 @@ for _ii, C in enumerate(Cs):
 
 ind = np.argmin(pmat[:, 2])
 C, sigma = pmat[ind, 0], pmat[ind, 1]
-print(C, sigma)
-sigma = 0.3
+print(C, sigma)  # expect 1, 0.1; a hard-coded sigma = 0.3 override was removed
 
 gamma = 1 / 2 / sigma**2
 
@@ -128,43 +121,38 @@ clf = SVC(C=C, kernel="rbf", gamma=gamma)
 clf.fit(X, y)
 
 p = clf.predict(Xval)
-print(np.mean(p != yval))
+print(np.mean(p != yval))  # expect about 0.035
 
 visualize_boundary(X, y, clf)
 plt.title(f"C={C:f}")
+plt.show()
 
 
 # --- 2. Spam Classification ---
-import re
-
-import nltk
 
 
-# --- 2.1 Preprocessing Emails
-def read_file(filename: str):
-    with Path(filename).open() as fid:
-        file_contents = fid.read()
-    return file_contents
+# --- 2.1 Preprocessing Emails ---
+def read_file(filename: str) -> str:
+    """Return the text of a file."""
+    return Path(filename).read_text()
 
 
-def get_vocabList():
-    # read vocab file
-    vfile = np.genfromtxt("ex6_octave/vocab.txt", dtype="S42")
-
-    # dictionary
-    x = OrderedDict()
-    for ct, word in vfile:
-        x[word] = int(ct)
-
-    return x
+def get_vocab_list() -> dict[str, int]:
+    """Read vocab.txt into a word -> 1-based index dict."""
+    vocab: dict[str, int] = {}
+    for line in read_file("data/ex6/vocab.txt").splitlines():
+        if "\t" in line:
+            index, word = line.split("\t", 1)
+            vocab[word.strip()] = int(index)
+    return vocab
 
 
-def process_email(email_contents):
-    # get Vocabulary
-    vocab = get_vocabList()
+VOCAB = get_vocab_list()  # loaded once, was re-read on every process_email call
 
-    # Init word indices
-    word_indices = []
+
+def process_email(email_contents: str) -> list[int]:
+    """Normalize and stem an email; return vocabulary indices of the words found."""
+    word_indices: list[int] = []
 
     # lower case
     email_contents = email_contents.lower()
@@ -192,8 +180,8 @@ def process_email(email_contents):
         token = re.sub("[^a-zA-Z0-9]", "", token)
         token = stemmer.stem(token.strip())
 
-        if len(token) > 1 and token in vocab:
-            word_indices.append(vocab[str(token)])
+        if len(token) > 1 and token in VOCAB:
+            word_indices.append(VOCAB[token])
 
     return word_indices
 
@@ -204,19 +192,21 @@ word_indices = process_email(email_contents)
 
 
 # --- 2.2 Extracting Features from Emails ---
-def email_features(word_indices):
+def email_features(word_indices: list[int]) -> Array:
+    """Build the 1899-dim binary vector, 1 where a vocabulary word occurs."""
     n = 1899
     x = np.zeros(n)
-    x[np.array(word_indices) - 1] = 1
+    x[np.array(word_indices, dtype=int) - 1] = 1  # int dtype, empty list would fail otherwise
 
     return x
 
 
 features = email_features(word_indices)
-print(features)
+print(features)  # expect length 1899, 45 non-zero entries
+
 # --- 2.3 Train SVM for spam classification ---
 # load in spam training set
-a = a = si.loadmat("data/ex6/spamTrain.mat")
+a = si.loadmat("data/ex6/spamTrain.mat")
 X = a["X"]
 y = a["y"].flatten()
 
@@ -227,58 +217,19 @@ ytest = a["ytest"].flatten()
 C = 0.1
 clf = SVC(C=C, kernel="linear")
 clf.fit(X, y)
-SVC(
-    C=0.1,
-    cache_size=200,
-    class_weight=None,
-    coef0=0.0,
-    decision_function_shape=None,
-    degree=3,
-    gamma="auto",
-    kernel="linear",
-    max_iter=-1,
-    probability=False,
-    random_state=None,
-    shrinking=True,
-    tol=0.001,
-    verbose=False,
-)
-print(f"Trainin Accuracy = {clf.score(X, y) * 100} percent")
-print(f"Test Accuracy = {clf.score(Xtest, ytest) * 100} percent")
+print(f"Training Accuracy = {clf.score(X, y) * 100} percent")  # about 99.8
+print(f"Test Accuracy = {clf.score(Xtest, ytest) * 100} percent")  # about 98.5 to 98.9
 
 
-# --- 2.4 Top classifiers ---
-idx = np.argsort(clf.coef_)[0][::-1]
-vocab_list = get_vocabList()
+# --- 2.4 Top predictors of spam ---
+index_to_word = {index: word for word, index in VOCAB.items()}
+idx = np.argsort(clf.coef_)[0][::-1]  # largest weight first
 for i in range(15):
-    print(vocab_list.keys()[idx[i]])
-
+    print(index_to_word[idx[i] + 1])  # +1, vocabulary indices start at 1
 
 # --- 2.5 Test on some examples ---
-ex1 = read_file("data/ex6/spamSample1.txt")
-word_indices = process_email(ex1)
-features = email_features(word_indices)
-print(ex1)
-p = clf.predict(features.reshape((1, len(features))))
-print(p)
-
-ex2 = read_file("data/ex6/spamSample2.txt")
-word_indices = process_email(ex2)
-features = email_features(word_indices)
-print(ex2)
-
-p = clf.predict(features.reshape((1, len(features))))
-print(p)
-ex3 = read_file("data/ex6/emailSample1.txt")
-word_indices = process_email(ex3)
-features = email_features(word_indices)
-print(ex3)
-p = clf.predict(features.reshape((1, len(features))))
-print(p)
-
-ex4 = read_file("data/ex6/emailSample2.txt")
-word_indices = process_email(ex4)
-features = email_features(word_indices)
-print(ex4)
-p = clf.predict(features.reshape((1, len(features))))
-print(p)
+for name in ("spamSample1", "spamSample2", "emailSample1", "emailSample2"):
+    text = read_file(f"data/ex6/{name}.txt")
+    print(text)
+    features = email_features(process_email(text))
+    print(clf.predict(features.reshape((1, len(features)))))  # 1 = spam
