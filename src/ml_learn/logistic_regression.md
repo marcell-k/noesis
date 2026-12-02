@@ -17,65 +17,65 @@
 
 Data: two exam scores `x₁, x₂` per applicant and a label `y` (1 = admitted, 0 = not admitted), `m` training examples.
 
-![Scatter plot of training data](../../data/ex2/images/ex2_fig_exam_scatter.png)
+![Scatter plot of training data](../../data/logistic_regression/images/ex2_fig_exam_scatter.png)
 
 **Hypothesis:** a linear score passed through the sigmoid, so the output is a probability.
 
-![Hypothesis h(theta) = g(theta transpose x)](../../data/ex2/images/math/eq_hypothesis.png)
+![Hypothesis h(theta) = g(theta transpose x)](../../data/logistic_regression/images/math/eq_hypothesis.png)
 
 **Sigmoid function:**
 
-![Sigmoid function g(z)](../../data/ex2/images/math/eq_sigmoid.png)
+![Sigmoid function g(z)](../../data/logistic_regression/images/math/eq_sigmoid.png)
 
 Close to 1 for large positive `z`, close to 0 for large negative `z`, exactly 0.5 at `z = 0`.
 
-![Sigmoid curve](../../data/ex2/images/ex2_fig_sigmoid.png)
+![Sigmoid curve](../../data/logistic_regression/images/ex2_fig_sigmoid.png)
 
 **Cost function** (log loss):
 
-![Cost function J(theta)](../../data/ex2/images/math/eq_cost.png)
+![Cost function J(theta)](../../data/logistic_regression/images/math/eq_cost.png)
 
 **Gradient** (same form as linear regression, but `h_θ(x)` is the sigmoid of `θᵀx`):
 
-![Gradient of the cost](../../data/ex2/images/math/eq_gradient.png)
+![Gradient of the cost](../../data/logistic_regression/images/math/eq_gradient.png)
 
 Vectorized:
 
-![Vectorized gradient](../../data/ex2/images/math/eq_gradient_vec.png)
+![Vectorized gradient](../../data/logistic_regression/images/math/eq_gradient_vec.png)
 
 **Prediction.** Classify as 1 when the probability is at least 0.5, same as `θᵀx ≥ 0`:
 
-![Prediction rule](../../data/ex2/images/math/eq_prediction.png)
+![Prediction rule](../../data/logistic_regression/images/math/eq_prediction.png)
 
 **Decision boundary.** With two features, the line where the score is exactly 0:
 
-![Linear decision boundary](../../data/ex2/images/math/eq_boundary_linear.png)
+![Linear decision boundary](../../data/logistic_regression/images/math/eq_boundary_linear.png)
 
-![Training data with decision boundary](../../data/ex2/images/ex2_fig_exam_boundary.png)
+![Training data with decision boundary](../../data/logistic_regression/images/ex2_fig_exam_boundary.png)
 
 ## 2. Regularized logistic regression
 
 Data: two microchip test results `x₁, x₂` and a label `y` (1 = accepted, 0 = rejected).
 
-![Scatter plot of microchip data](../../data/ex2/images/ex2_fig_chip_scatter.png)
+![Scatter plot of microchip data](../../data/logistic_regression/images/ex2_fig_chip_scatter.png)
 
 No straight line separates the classes.
 
 **Feature mapping** (`feature_map` in code). Map the two features to all polynomial terms up to degree 6, giving a 28-dimensional vector. The boundary is then a curve in the original 2-D plot:
 
-![Feature mapping](../../data/ex2/images/math/eq_feature_map.png)
+![Feature mapping](../../data/logistic_regression/images/math/eq_feature_map.png)
 
 More features fit better but overfit more easily, which regularization counters.
 
 **Regularized cost.** The penalty sums over `j = 1 … n`, so `θ₀` is **not** regularized:
 
-![Regularized cost function](../../data/ex2/images/math/eq_cost_reg.png)
+![Regularized cost function](../../data/logistic_regression/images/math/eq_cost_reg.png)
 
 **Regularized gradient:**
 
-![Gradient for j = 0](../../data/ex2/images/math/eq_gradient_reg_j0.png)
+![Gradient for j = 0](../../data/logistic_regression/images/math/eq_gradient_reg_j0.png)
 
-![Gradient for j >= 1](../../data/ex2/images/math/eq_gradient_reg_j1.png)
+![Gradient for j >= 1](../../data/logistic_regression/images/math/eq_gradient_reg_j1.png)
 
 **Effect of `λ`.**
 
@@ -83,11 +83,11 @@ More features fit better but overfit more easily, which regularization counters.
 - Moderate `λ`: smooth boundary that still separates well.
 - Very large `λ`: weights squeezed toward 0, boundary too simple, underfits.
 
-![Decision boundary, lambda = 0](../../data/ex2/images/ex2_fig_chip_lambda_0.png)
+![Decision boundary, lambda = 0](../../data/logistic_regression/images/ex2_fig_chip_lambda_0.png)
 
-![Decision boundary, lambda = 1](../../data/ex2/images/ex2_fig_chip_lambda_1.png)
+![Decision boundary, lambda = 1](../../data/logistic_regression/images/ex2_fig_chip_lambda_1.png)
 
-![Decision boundary, lambda = 100](../../data/ex2/images/ex2_fig_chip_lambda_100.png)
+![Decision boundary, lambda = 100](../../data/logistic_regression/images/ex2_fig_chip_lambda_100.png)
 
 ## Reference values
 

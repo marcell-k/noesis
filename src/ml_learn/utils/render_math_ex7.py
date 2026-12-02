@@ -49,7 +49,9 @@ EQUATIONS: Final[dict[str, str]] = {
     ),
 }
 
-OUTPUT_DIR: Final = Path(__file__).resolve().parents[3] / "data" / "ex7" / "images" / "math"
+OUTPUT_DIR: Final = (
+    Path(__file__).resolve().parents[3] / "data" / "kmeans_clustering_pca" / "images" / "math"
+)
 
 
 def render_equation(name: str, tex: str) -> Path:

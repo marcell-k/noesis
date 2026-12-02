@@ -12,15 +12,14 @@ import matplotlib.pyplot as plt
 import nltk
 import numpy as np
 import numpy.typing as npt
-import scipy.io as si
 from matplotlib.axes import Axes  # noqa: TC002
 from sklearn.svm import SVC
 
 type Matrix = npt.NDArray[np.float64]
 
 ROOT: Final = Path(__file__).resolve().parents[3]
-DATA_DIR: Final = ROOT / "data" / "ex6"
-OUTPUT_DIR: Final = ROOT / "data" / "ex6" / "images"
+DATA_DIR: Final = ROOT / "data" / "support_vector_machines"
+OUTPUT_DIR: Final = ROOT / "data" / "support_vector_machines" / "images"
 
 POSITIVE_COLOR: Final = "black"
 NEGATIVE_COLOR: Final = "#e6b800"
@@ -48,7 +47,7 @@ TOP_PREDICTORS: Final = [
 
 def load_dataset(name: str) -> tuple[Matrix, Matrix, Matrix | None, Matrix | None]:
     """Load one of the three 2-D SVM data sets."""
-    data = si.loadmat(DATA_DIR / f"{name}.mat")
+    data = np.load(DATA_DIR / f"{name}.npz")
     X = np.asarray(data["X"], dtype=np.float64)
     y = np.asarray(data["y"], dtype=np.float64).flatten()
     Xval = np.asarray(data["Xval"], dtype=np.float64) if "Xval" in data else None
@@ -110,7 +109,7 @@ def save_figure(ax: Axes, path: Path, title: str) -> None:
 
 def make_svm_figures() -> None:
     """Create the data and boundary figures for datasets 1, 2 and 3."""
-    X, y, _, _ = load_dataset("ex6data1")
+    X, y, _, _ = load_dataset("linear_boundary")
     fig, ax = plt.subplots(figsize=(6, 4.5))
     plot_data(ax, X, y)
     ax.legend(loc="best", frameon=False)
@@ -128,7 +127,7 @@ def make_svm_figures() -> None:
             f"SVM Decision Boundary with C = {C}",
         )
 
-    X, y, _, _ = load_dataset("ex6data2")
+    X, y, _, _ = load_dataset("gaussian_boundary")
     fig, ax = plt.subplots(figsize=(6, 4.5))
     plot_data(ax, X, y)
     ax.legend(loc="best", frameon=False)
@@ -145,9 +144,9 @@ def make_svm_figures() -> None:
         "SVM (Gaussian Kernel) Decision Boundary",
     )
 
-    X, y, Xval, yval = load_dataset("ex6data3")
+    X, y, Xval, yval = load_dataset("validation_boundary")
     if Xval is None or yval is None:
-        msg = "ex6data3.mat must contain Xval and yval"
+        msg = "validation_boundary.npz must contain Xval and yval"
         raise ValueError(msg)
     fig, ax = plt.subplots(figsize=(6, 4.5))
     plot_data(ax, X, y)
@@ -238,7 +237,7 @@ def render_text_figure(
 
 def make_spam_figures() -> None:
     """Create the email, vocabulary and top-predictor figures."""
-    email = (DATA_DIR / "emailSample1.txt").read_text().strip()
+    email = (DATA_DIR / "emails" / "emailSample1.txt").read_text().strip()
     render_text_figure(email.splitlines(), OUTPUT_DIR / "ex6_fig_email.png", "Sample Email")
 
     tokens = normalize_email(email)
@@ -276,7 +275,7 @@ def make_spam_figures() -> None:
         "Word Indices for Sample Email",
     )
 
-    train = si.loadmat(DATA_DIR / "spamTrain.mat")
+    train = np.load(DATA_DIR / "spam_train.npz")
     X = np.asarray(train["X"], dtype=np.float64)
     y = np.asarray(train["y"], dtype=np.float64).flatten()
     clf = SVC(C=0.1, kernel="linear").fit(X, y)

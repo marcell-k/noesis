@@ -9,15 +9,14 @@ mpl.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import numpy.typing as npt
-import scipy.io as si
 from matplotlib.patches import Circle, FancyArrowPatch
 lazy from matplotlib.axes import Axes
 
 type Matrix = npt.NDArray[np.float64]
 
 ROOT: Final = Path(__file__).resolve().parents[3]
-DATA_DIR: Final = ROOT / "data" / "ex3"
-OUTPUT_DIR: Final = ROOT / "data" / "ex4" / "images"
+DATA_DIR: Final = ROOT / "data" / "multi_class_classification"
+OUTPUT_DIR: Final = ROOT / "data" / "neural_networks_learning" / "images"
 
 INPUT_X: Final = 1.4
 HIDDEN_X: Final = 4.6
@@ -34,8 +33,8 @@ ERROR_COLOR: Final = "#d62728"
 
 def load_data() -> tuple[Matrix, Matrix, Matrix, Matrix]:
     """Load the digits and the pretrained network weights."""
-    data = si.loadmat(DATA_DIR / "ex3data1.mat")
-    weights = si.loadmat(DATA_DIR / "ex3weights.mat")
+    data = np.load(DATA_DIR / "digits.npz")
+    weights = np.load(DATA_DIR / "nn_weights.npz")
     X = data["X"]
     y = data["y"].flatten()
     theta1 = weights["Theta1"]

@@ -23,11 +23,11 @@ Data: change in reservoir water level `x`, water flowing out of dam `y`. Three d
 
 Training points are clearly non-linear: low outflow at negative end, sharp rise as level increases.
 
-![Training data: water level versus dam outflow](../../data/ex5/images/ex5_fig_data.png)
+![Training data: water level versus dam outflow](../../data/regularized_linear_regression/images/ex5_fig_data.png)
 
 ### Regularized cost
 
-![Regularized linear regression cost function](../../data/ex5/images/math/eq_cost_reg.png)
+![Regularized linear regression cost function](../../data/regularized_linear_regression/images/math/eq_cost_reg.png)
 
 First term: fit. Second term: penalty on large `θⱼ`. `θ₀` skipped, shifting prediction up or down should not be penalized. At `θ = [1, 1]`: **303.993**.
 
@@ -35,9 +35,9 @@ First term: fit. Second term: penalty on large `θⱼ`. `θ₀` skipped, shiftin
 
 Plain derivative for `θ₀`, derivative plus penalty term for the rest:
 
-![Gradient with respect to theta zero](../../data/ex5/images/math/eq_grad_reg_j0.png)
+![Gradient with respect to theta zero](../../data/regularized_linear_regression/images/math/eq_grad_reg_j0.png)
 
-![Gradient with respect to theta j for j at least one](../../data/ex5/images/math/eq_grad_reg_j1.png)
+![Gradient with respect to theta j for j at least one](../../data/regularized_linear_regression/images/math/eq_grad_reg_j1.png)
 
 At `θ = [1, 1]`: **[-15.30; 598.250]**. Use to check the implementation.
 
@@ -45,7 +45,7 @@ At `θ = [1, 1]`: **[-15.30; 598.250]**. Use to check the implementation.
 
 Minimize `J(θ)` with `fmincg` at `λ = 0`. Two parameters, little room to overfit.
 
-![Linear regression fit with lambda equal to zero](../../data/ex5/images/ex5_fig_linear_fit.png)
+![Linear regression fit with lambda equal to zero](../../data/regularized_linear_regression/images/ex5_fig_linear_fit.png)
 
 Line misses the curve: **high bias** (underfit). More data does not help, a more expressive model does.
 
@@ -58,11 +58,11 @@ Line misses the curve: **high bias** (underfit). More data does not help, a more
 
 Training error, no penalty:
 
-![Training error](../../data/ex5/images/math/eq_train_error.png)
+![Training error](../../data/regularized_linear_regression/images/math/eq_train_error.png)
 
 For size `i`: learn `θ` on first `i` examples, train error on those `i`, validation error on whole validation set. Both errors use `λ = 0`; the `λ` passed to `learningCurve` only affects learning `θ`.
 
-![Learning curve for linear regression](../../data/ex5/images/ex5_fig_learning_curve_linear.png)
+![Learning curve for linear regression](../../data/regularized_linear_regression/images/ex5_fig_learning_curve_linear.png)
 
 Both curves high and flat at similar level: high bias.
 
@@ -70,15 +70,15 @@ Both curves high and flat at similar level: high bias.
 
 Map `x → [x, x², …, xᵖ]`, `p = 8`. Still linear in parameters:
 
-![Polynomial hypothesis](../../data/ex5/images/math/eq_poly_hypothesis.png)
+![Polynomial hypothesis](../../data/regularized_linear_regression/images/math/eq_poly_hypothesis.png)
 
 Powers get huge (`x = 40` gives `x⁸ ≈ 6.5 × 10¹²`), so normalize each feature with training `μ`, `σ` and prepend ones. Validation and test features use the same training `μ`, `σ`.
 
 At `λ = 0` the fit follows training points, including the drop at the extremes:
 
-![Polynomial fit with lambda equal to zero](../../data/ex5/images/ex5_fig_poly_fit_lambda0.png)
+![Polynomial fit with lambda equal to zero](../../data/regularized_linear_regression/images/ex5_fig_poly_fit_lambda0.png)
 
-![Polynomial learning curve with lambda equal to zero](../../data/ex5/images/ex5_fig_poly_learning_curve_lambda0.png)
+![Polynomial learning curve with lambda equal to zero](../../data/regularized_linear_regression/images/ex5_fig_poly_learning_curve_lambda0.png)
 
 Train error near zero, validation error much higher: **high variance**.
 
@@ -86,19 +86,19 @@ Train error near zero, validation error much higher: **high variance**.
 
 **`λ = 1`.** Follows trend, ignores noise. Train and validation errors low and close: good balance.
 
-![Polynomial fit with lambda equal to one](../../data/ex5/images/ex5_fig_poly_fit_lambda1.png)
+![Polynomial fit with lambda equal to one](../../data/regularized_linear_regression/images/ex5_fig_poly_fit_lambda1.png)
 
-![Polynomial learning curve with lambda equal to one](../../data/ex5/images/ex5_fig_poly_learning_curve_lambda1.png)
+![Polynomial learning curve with lambda equal to one](../../data/regularized_linear_regression/images/ex5_fig_poly_learning_curve_lambda1.png)
 
 **`λ = 100`.** Penalty too strong, near-flat curve: high bias again.
 
-![Polynomial fit with lambda equal to one hundred](../../data/ex5/images/ex5_fig_poly_fit_lambda100.png)
+![Polynomial fit with lambda equal to one hundred](../../data/regularized_linear_regression/images/ex5_fig_poly_fit_lambda100.png)
 
 ### Selecting λ
 
 `validationCurve.m` tries `λ ∈ {0, 0.001, 0.003, 0.01, 0.03, 0.1, 0.3, 1, 3, 10}`. Per `λ`: train on full training set, then compute both errors with `λ = 0` so the penalty is not counted twice.
 
-![Validation curve for lambda selection](../../data/ex5/images/ex5_fig_validation_curve.png)
+![Validation curve for lambda selection](../../data/regularized_linear_regression/images/ex5_fig_validation_curve.png)
 
 Train error rises with `λ`. Validation error is U-shaped, minimum near **`λ ≈ 3`**. Split is random, so validation error can dip below train error.
 
@@ -110,7 +110,7 @@ Test set not used for `θ` or `λ`. At `λ = 3`: **3.8599**.
 
 First-`i` curves depend on data order. Instead, per size `i`: pick `i` random training examples, train, compute both errors, repeat about 50 times, average. Smoother curve. Here the validation error uses the full validation set; the exercise also subsamples it.
 
-![Learning curve with randomly selected examples](../../data/ex5/images/ex5_fig_random_learning_curve.png)
+![Learning curve with randomly selected examples](../../data/regularized_linear_regression/images/ex5_fig_random_learning_curve.png)
 
 ## Reference values
 

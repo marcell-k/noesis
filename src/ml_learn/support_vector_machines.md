@@ -21,7 +21,7 @@
 
 Data: 51 two-dimensional examples, positives `+`, negatives `o`. Almost linearly separable, except one positive outlier near `(0.1, 4.1)`.
 
-![Example Dataset 1](../../data/ex6/images/ex6_fig_data1.png)
+![Example Dataset 1](../../data/support_vector_machines/images/ex6_fig_data1.png)
 
 SVM finds the largest-margin boundary. `C` trades margin width against training errors:
 
@@ -30,15 +30,15 @@ SVM finds the largest-margin boundary. `C` trades margin width against training 
 
 `C` behaves like inverse regularization:
 
-![C is similar to 1 over lambda](../../data/ex6/images/math/eq_c_lambda.png)
+![C is similar to 1 over lambda](../../data/support_vector_machines/images/math/eq_c_lambda.png)
 
 `C = 1`: boundary sits in the natural gap, ignores the outlier.
 
-![SVM decision boundary with C = 1](../../data/ex6/images/ex6_fig_boundary_linear_c1.png)
+![SVM decision boundary with C = 1](../../data/support_vector_machines/images/ex6_fig_boundary_linear_c1.png)
 
 `C = 100`: all training points correct, boundary pulled toward the outlier.
 
-![SVM decision boundary with C = 100](../../data/ex6/images/ex6_fig_boundary_linear_c100.png)
+![SVM decision boundary with C = 100](../../data/support_vector_machines/images/ex6_fig_boundary_linear_c100.png)
 
 **Note.** SVM packages (`svmTrain.m`) add the bias term themselves. Pass raw `x ∈ ℝⁿ`, no column of ones.
 
@@ -46,11 +46,11 @@ SVM finds the largest-margin boundary. `C` trades margin width against training 
 
 Gaussian kernel replaces the inner product with a similarity, giving non-linear boundaries.
 
-![Gaussian kernel](../../data/ex6/images/math/eq_gaussian_kernel.png)
+![Gaussian kernel](../../data/support_vector_machines/images/math/eq_gaussian_kernel.png)
 
 Component form:
 
-![Gaussian kernel expanded as a sum](../../data/ex6/images/math/eq_gaussian_kernel_sum.png)
+![Gaussian kernel expanded as a sum](../../data/support_vector_machines/images/math/eq_gaussian_kernel_sum.png)
 
 Near 1 for close examples, falls toward 0 with distance. `σ` sets the scale:
 
@@ -59,7 +59,7 @@ Near 1 for close examples, falls toward 0 with distance. `σ` sets the scale:
 
 scikit-learn takes `γ`:
 
-![gamma in terms of sigma](../../data/ex6/images/math/eq_gamma.png)
+![gamma in terms of sigma](../../data/support_vector_machines/images/math/eq_gamma.png)
 
 Exercise check, `σ = 2`: **0.324652**.
 
@@ -67,25 +67,25 @@ Exercise check, `σ = 2`: **0.324652**.
 
 863 examples, no straight-line separation.
 
-![Example Dataset 2](../../data/ex6/images/ex6_fig_data2.png)
+![Example Dataset 2](../../data/support_vector_machines/images/ex6_fig_data2.png)
 
 `C = 1`, `σ = 0.1`: boundary wraps the positive region, training accuracy about **98.96%**.
 
-![Gaussian-kernel decision boundary for dataset 2](../../data/ex6/images/ex6_fig_boundary_gaussian2.png)
+![Gaussian-kernel decision boundary for dataset 2](../../data/support_vector_machines/images/ex6_fig_boundary_gaussian2.png)
 
 ### Dataset 3 and model selection
 
 211 training, 200 validation examples. Choose `C`, `σ` on `Xval, yval`, not training data.
 
-![Example Dataset 3](../../data/ex6/images/ex6_fig_data3.png)
+![Example Dataset 3](../../data/support_vector_machines/images/ex6_fig_data3.png)
 
 Per `(C, σ)`: train on `(X, y)`, measure wrong-prediction fraction on validation set:
 
-![Cross validation error](../../data/ex6/images/math/eq_cv_error.png)
+![Cross validation error](../../data/support_vector_machines/images/math/eq_cv_error.png)
 
 Grid for both: `{0.01, 0.03, 0.1, 0.3, 1, 3, 10, 30}`, `8 × 8 = 64` models. Best: **`C = 1`, `σ = 0.1`**, CV error **3.5%**.
 
-![Best Gaussian-kernel decision boundary for dataset 3](../../data/ex6/images/ex6_fig_boundary_gaussian3.png)
+![Best Gaussian-kernel decision boundary for dataset 3](../../data/support_vector_machines/images/ex6_fig_boundary_gaussian3.png)
 
 Validation error code: `mean(predictions != yval)`.
 
@@ -93,7 +93,7 @@ Validation error code: `mean(predictions != yval)`.
 
 Each email becomes a feature vector `x ∈ ℝⁿ`; `y = 1` spam, `y = 0` not. Linear SVM separates them.
 
-![Sample email](../../data/ex6/images/ex6_fig_email.png)
+![Sample email](../../data/support_vector_machines/images/ex6_fig_email.png)
 
 URL, address, numbers and amounts differ per email. Classifier should react to entity **type**, not value.
 
@@ -108,29 +108,29 @@ URL, address, numbers and amounts differ per email. Classifier should react to e
 - Stem words (`discounts`, `discounted` → `discount`).
 - Drop non-words and extra whitespace.
 
-![Preprocessed sample email](../../data/ex6/images/ex6_fig_email_processed.png)
+![Preprocessed sample email](../../data/support_vector_machines/images/ex6_fig_email_processed.png)
 
 ### Vocabulary and word indices
 
 Vocabulary: words seen at least 100 times in the spam corpus, 1899 total. Rare words would cause overfitting.
 
-![Vocabulary list excerpt](../../data/ex6/images/ex6_fig_vocab.png)
+![Vocabulary list excerpt](../../data/support_vector_machines/images/ex6_fig_vocab.png)
 
-![Vocabulary size](../../data/ex6/images/math/eq_vocab_size.png)
+![Vocabulary size](../../data/support_vector_machines/images/math/eq_vocab_size.png)
 
 Each processed word maps to its vocabulary index, unknown words skipped. Sample email gives 53 indices (`anyon` → 86):
 
-![Word indices for the sample email](../../data/ex6/images/ex6_fig_word_indices.png)
+![Word indices for the sample email](../../data/support_vector_machines/images/ex6_fig_word_indices.png)
 
-![Word indices equation](../../data/ex6/images/math/eq_word_indices.png)
+![Word indices equation](../../data/support_vector_machines/images/math/eq_word_indices.png)
 
 ### Feature extraction
 
 Binary vector, one entry per vocabulary word:
 
-![Binary email feature](../../data/ex6/images/math/eq_feature_bit.png)
+![Binary email feature](../../data/support_vector_machines/images/math/eq_feature_bit.png)
 
-![Email feature vector](../../data/ex6/images/math/eq_feature_vector.png)
+![Email feature vector](../../data/support_vector_machines/images/math/eq_feature_vector.png)
 
 Sample email: length **1899**, **45 non-zero** entries.
 
@@ -138,8 +138,8 @@ Sample email: length **1899**, **45 non-zero** entries.
 
 | Set | Examples | Features |
 |---|---|---|
-| `spamTrain.mat` | 4000 | 1899 |
-| `spamTest.mat` | 1000 | 1899 |
+| `spam_train.npz` | 4000 | 1899 |
+| `spam_test.npz` | 1000 | 1899 |
 
 Linear SVM, `C = 0.1`: exercise gets about **99.8%** train, **98.5%** test. scikit-learn gets **99.825%** train, **98.9%** test.
 
@@ -147,6 +147,6 @@ Linear SVM, `C = 0.1`: exercise gets about **99.8%** train, **98.5%** test. scik
 
 Largest positive weights, strongest spam evidence:
 
-![Top predictors for spam](../../data/ex6/images/ex6_fig_top_predictors.png)
+![Top predictors for spam](../../data/support_vector_machines/images/ex6_fig_top_predictors.png)
 
 `guarantee`, `remove`, `dollar`, `price` rank high.

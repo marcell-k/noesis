@@ -9,8 +9,8 @@ type Matrix = npt.NDArray[np.float64]
 # --- 2. Linear regression with one variable ---
 
 # --- 2.1 Plotting the data ---
-data = np.loadtxt("data/ex1/data1.txt", delimiter=",")
-x, y = data[:, 0], data[:, 1]  # city population (10,000s), profit ($10,000s)
+data = np.load("data/linear_regression/food_truck_profits.npz")
+x, y = data["X"][:, 0], data["y"]  # city population (10,000s), profit ($10,000s)
 # plt.figure()
 # plt.plot(x, y, "x", color="r")
 # plt.xlabel(r"Population of City in 10,000s")
@@ -92,8 +92,8 @@ T0, T1 = np.meshgrid(theta0_vals, theta1_vals)
 # plt.show()
 
 # --- 3. Linear regression with multiple variables ---
-data = np.loadtxt("data/ex1/data2.txt", delimiter=",")
-x, y = data[:, :-1], data[:, -1]  # (size, bedrooms), price
+data = np.load("data/linear_regression/house_prices.npz")
+x, y = data["X"], data["y"]  # (size, bedrooms), price
 
 # fig, ax = plt.subplots(1, 2, figsize=(8, 4))
 # ax[0].plot(x[:, 0], y, "x", color="r")

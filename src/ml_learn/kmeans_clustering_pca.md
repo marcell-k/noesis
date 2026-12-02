@@ -22,17 +22,17 @@ Unsupervised: no labels. Group examples into `K` clusters by alternating two ste
 
 Each example goes to the closest centroid (squared Euclidean distance):
 
-![Closest centroid](../../data/ex7/images/math/eq_closest_centroid.png)
+![Closest centroid](../../data/kmeans_clustering_pca/images/math/eq_closest_centroid.png)
 
 Toy data: 300 points, `K = 3`, initial centroids `(3, 3)`, `(6, 2)`, `(8, 5)`.
 
-![Closest centroids after initialization](../../data/ex7/images/ex7_fig_kmeans_assignments.png)
+![Closest centroids after initialization](../../data/kmeans_clustering_pca/images/ex7_fig_kmeans_assignments.png)
 
 ### 1.2 Update step
 
 Each centroid moves to the mean of its points:
 
-![Centroid mean](../../data/ex7/images/math/eq_centroid_mean.png)
+![Centroid mean](../../data/kmeans_clustering_pca/images/math/eq_centroid_mean.png)
 
 An empty cluster has no mean: `compute_centroids` keeps its previous centroid.
 
@@ -40,13 +40,13 @@ An empty cluster has no mean: `compute_centroids` keeps its previous centroid.
 
 Alternate both steps. Always converges, possibly to a local optimum. Ten iterations on the toy set:
 
-![K-means progress, iteration 10](../../data/ex7/images/ex7_fig_kmeans_progress.png)
+![K-means progress, iteration 10](../../data/kmeans_clustering_pca/images/ex7_fig_kmeans_progress.png)
 
 ### 1.4 Random initialization
 
 Pick `K` distinct examples (permute the row indices, take the first `K`). Score a run with the distortion:
 
-![Distortion](../../data/ex7/images/math/eq_distortion.png)
+![Distortion](../../data/kmeans_clustering_pca/images/math/eq_distortion.png)
 
 Run from several random starts, keep the lowest `J`. A bad start can trap a run in a poor local optimum.
 
@@ -54,17 +54,17 @@ Run from several random starts, keep the lowest `J`. A bad start can trap a run 
 
 Each pixel is a point in RGB space: `128 × 128` image becomes `16,384 × 3`. Cluster into `K = 16` colors, replace each pixel by its centroid color.
 
-![Original 128 x 128 image](../../data/ex7/images/ex7_fig_bird_original.png)
+![Original 128 x 128 image](../../data/kmeans_clustering_pca/images/ex7_fig_bird_original.png)
 
-![Original image size](../../data/ex7/images/math/eq_bits_original.png)
+![Original image size](../../data/kmeans_clustering_pca/images/math/eq_bits_original.png)
 
-![Compressed image size](../../data/ex7/images/math/eq_bits_compressed.png)
+![Compressed image size](../../data/kmeans_clustering_pca/images/math/eq_bits_compressed.png)
 
-![Compression factor](../../data/ex7/images/math/eq_compression_factor.png)
+![Compression factor](../../data/kmeans_clustering_pca/images/math/eq_compression_factor.png)
 
 Dictionary: 16 colors × 24 bits. Each pixel needs 4 bits (`2⁴ = 16`).
 
-![Original and reconstructed image](../../data/ex7/images/ex7_fig_bird_reconstructed.png)
+![Original and reconstructed image](../../data/kmeans_clustering_pca/images/ex7_fig_bird_reconstructed.png)
 
 Most of the picture stays; smooth gradients turn into flat patches.
 
@@ -76,33 +76,33 @@ PCA finds directions of largest variance and projects data onto them.
 
 50 points in 2-D, one large-variance direction, one small.
 
-![Example Dataset 1](../../data/ex7/images/ex7_fig_pca_data.png)
+![Example Dataset 1](../../data/kmeans_clustering_pca/images/ex7_fig_pca_data.png)
 
 ### 2.2 Normalize, covariance, SVD
 
 Normalize first (subtract mean, divide by std), else large-unit features dominate. Covariance, examples in rows:
 
-![Covariance matrix](../../data/ex7/images/math/eq_covariance.png)
+![Covariance matrix](../../data/kmeans_clustering_pca/images/math/eq_covariance.png)
 
 Then SVD:
 
-![SVD](../../data/ex7/images/math/eq_svd.png)
+![SVD](../../data/kmeans_clustering_pca/images/math/eq_svd.png)
 
 Top component for the example: about `[-0.707, -0.707]`. Sign is arbitrary: `U₁` and `-U₁` both valid.
 
-![Computed eigenvectors](../../data/ex7/images/ex7_fig_pca_eigenvectors.png)
+![Computed eigenvectors](../../data/kmeans_clustering_pca/images/ex7_fig_pca_eigenvectors.png)
 
 ### 2.3 Projection and recovery
 
 Keep first `K` columns of `U`:
 
-![Projection onto principal components](../../data/ex7/images/math/eq_projection.png)
+![Projection onto principal components](../../data/kmeans_clustering_pca/images/math/eq_projection.png)
 
 Map back:
 
-![Recovery from the projection](../../data/ex7/images/math/eq_recovery.png)
+![Recovery from the projection](../../data/kmeans_clustering_pca/images/math/eq_recovery.png)
 
-![Normalized and projected data](../../data/ex7/images/ex7_fig_pca_projection.png)
+![Normalized and projected data](../../data/kmeans_clustering_pca/images/ex7_fig_pca_projection.png)
 
 Blue: normalized data. Red: projections. Only information along `U₁` survives.
 
@@ -110,29 +110,29 @@ Blue: normalized data. Red: projections. Only information along `U₁` survives.
 
 5000 grayscale faces, `32 × 32` = 1024 pixels per row.
 
-![Faces dataset](../../data/ex7/images/ex7_fig_faces.png)
+![Faces dataset](../../data/kmeans_clustering_pca/images/ex7_fig_faces.png)
 
 Each row of `Uᵀ` reshaped to `32 × 32` is an eigenface. Top 36:
 
-![Top 36 principal components](../../data/ex7/images/ex7_fig_face_components.png)
+![Top 36 principal components](../../data/kmeans_clustering_pca/images/ex7_fig_face_components.png)
 
 Reduce 1024 → 100 dimensions:
 
-![Face dimensions](../../data/ex7/images/math/eq_face_dimensions.png)
+![Face dimensions](../../data/kmeans_clustering_pca/images/math/eq_face_dimensions.png)
 
-![Original and reconstructed faces](../../data/ex7/images/ex7_fig_face_reconstruction.png)
+![Original and reconstructed faces](../../data/kmeans_clustering_pca/images/ex7_fig_face_reconstruction.png)
 
 General structure stays, fine detail goes. Variance kept by `K` components:
 
-![Variance kept](../../data/ex7/images/math/eq_variance_kept.png)
+![Variance kept](../../data/kmeans_clustering_pca/images/math/eq_variance_kept.png)
 
 ### 2.5 PCA for visualization
 
 Pixel clusters in 3-D RGB space, then PCA to 2 components (a rotation to the view with most spread):
 
-![Pixel colors in RGB space](../../data/ex7/images/ex7_fig_pixels_3d.png)
+![Pixel colors in RGB space](../../data/kmeans_clustering_pca/images/ex7_fig_pixels_3d.png)
 
-![2-D visualization produced by PCA](../../data/ex7/images/ex7_fig_pixels_2d.png)
+![2-D visualization produced by PCA](../../data/kmeans_clustering_pca/images/ex7_fig_pixels_2d.png)
 
 ## Reference values
 

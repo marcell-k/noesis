@@ -3,7 +3,6 @@
 import matplotlib.pyplot as plt
 import numpy as np
 import numpy.typing as npt
-import scipy.io as si
 from scipy.optimize import fmin_cg
 
 plt.rcParams["axes.formatter.limits"] = [-3, 3]
@@ -17,7 +16,7 @@ rng = np.random.default_rng(0)
 # --- 1. Regularized Linear Regression ---
 
 # --- 1.1 Visualizing the data ---
-a = si.loadmat("data/ex5/data.mat")
+a = np.load("data/regularized_linear_regression/water_level.npz")
 X: Array = np.array(a["X"], dtype=np.float64)
 y: Array = np.array(a["y"].flatten(), np.float64)
 Xval: Array = np.array(a["Xval"], dtype=np.float64)

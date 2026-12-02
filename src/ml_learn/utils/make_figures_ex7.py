@@ -9,14 +9,13 @@ mpl.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import numpy.typing as npt
-import scipy.io as si
 from matplotlib.axes import Axes  # noqa: TC002
 
 type Matrix = npt.NDArray[np.float64]
 
 ROOT: Final = Path(__file__).resolve().parents[3]
-DATA_DIR: Final = ROOT / "data" / "ex7"
-OUTPUT_DIR: Final = ROOT / "data" / "ex7" / "images"
+DATA_DIR: Final = ROOT / "data" / "kmeans_clustering_pca"
+OUTPUT_DIR: Final = ROOT / "data" / "kmeans_clustering_pca" / "images"
 
 CLUSTER_COLORS: Final = [
     "#1f77b4",
@@ -112,7 +111,7 @@ def save_figure(fig: mpl.figure.Figure, name: str, *, dpi: int = 130) -> None:
 
 def make_kmeans_figures() -> None:
     """Create the toy-dataset K-means figures."""
-    X = np.asarray(si.loadmat(DATA_DIR / "ex7data2.mat")["X"], dtype=np.float64)
+    X = np.asarray(np.load(DATA_DIR / "kmeans_toy.npz")["X"], dtype=np.float64)
     initial = np.array([[3.0, 3.0], [6.0, 2.0], [8.0, 5.0]])
     idx = find_closest_centroids(X, initial)
 
@@ -151,7 +150,7 @@ def make_kmeans_figures() -> None:
 
 def make_compression_figures() -> None:
     """Create the bird-image compression figures."""
-    A = np.asarray(si.loadmat(DATA_DIR / "bird_small.mat")["A"], dtype=np.float64) / 255.0
+    A = np.asarray(np.load(DATA_DIR / "bird_small.npz")["A"], dtype=np.float64) / 255.0
     X = A.reshape(-1, 3)
 
     fig, ax = plt.subplots(figsize=(5, 5))
@@ -177,7 +176,7 @@ def make_compression_figures() -> None:
 
 def make_pca_figures() -> None:
     """Create the 2-D PCA figures."""
-    X = np.asarray(si.loadmat(DATA_DIR / "ex7data1.mat")["X"], dtype=np.float64)
+    X = np.asarray(np.load(DATA_DIR / "pca_toy.npz")["X"], dtype=np.float64)
     X_norm, mu, _ = normalize_features(X)
     U, S = pca(X_norm)
 
@@ -223,7 +222,7 @@ def face_grid(axes: npt.NDArray[np.object_], X: Matrix, start: int = 0) -> None:
 
 def make_face_figures() -> None:
     """Create the face-dataset and reconstruction figures."""
-    X = np.asarray(si.loadmat(DATA_DIR / "ex7faces.mat")["X"], dtype=np.float64)
+    X = np.asarray(np.load(DATA_DIR / "faces.npz")["X"], dtype=np.float64)
     X_norm, mu, sigma = normalize_features(X)
     U, S = pca(X_norm)
 
@@ -259,7 +258,7 @@ def make_face_figures() -> None:
 
 def make_pixel_figures() -> None:
     """Create the 3-D pixel cloud and its 2-D PCA view."""
-    A = np.asarray(si.loadmat(DATA_DIR / "bird_small.mat")["A"], dtype=np.float64) / 255.0
+    A = np.asarray(np.load(DATA_DIR / "bird_small.npz")["A"], dtype=np.float64) / 255.0
     X = A.reshape(-1, 3)
     rng = np.random.default_rng(RNG_SEED)
     _, idx, _ = run_kmeans(X, kmeans_init_centroids(X, IMAGE_K, rng), 10)

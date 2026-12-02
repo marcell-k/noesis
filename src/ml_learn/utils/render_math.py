@@ -28,7 +28,9 @@ EQUATIONS: Final[dict[str, str]] = {
     "eq_normal_equation": r"\theta = (X^T X)^{-1} X^T \vec{y}",
 }
 
-OUTPUT_DIR: Final = Path(__file__).resolve().parents[2] / "data" / "ex1" / "images" / "math"
+OUTPUT_DIR: Final = (
+    Path(__file__).resolve().parents[2] / "data" / "linear_regression" / "images" / "math"
+)
 
 
 def render_equation(name: str, tex: str) -> Path:

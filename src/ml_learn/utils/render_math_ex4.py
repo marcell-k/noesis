@@ -129,7 +129,9 @@ EQUATIONS: Final[dict[str, str]] = {
     ),
 }
 
-OUTPUT_DIR: Final = Path(__file__).resolve().parents[3] / "data" / "ex4" / "images" / "math"
+OUTPUT_DIR: Final = (
+    Path(__file__).resolve().parents[3] / "data" / "neural_networks_learning" / "images" / "math"
+)
 
 
 def render_equation(name: str, tex: str) -> Path:

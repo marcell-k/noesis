@@ -17,53 +17,53 @@
 
 Data: city population `x` (10,000s) and food truck profit `y` (\$10,000s), `m` training examples.
 
-![Scatter plot of training data](../../data/ex1/images/ex1_fig_scatter.png)
+![Scatter plot of training data](../../data/linear_regression/images/ex1_fig_scatter.png)
 
 **Hypothesis** (with `x₀ = 1` for the intercept):
 
-![Hypothesis h(theta) = theta transpose x](../../data/ex1/images/math/eq_hypothesis_1var.png)
+![Hypothesis h(theta) = theta transpose x](../../data/linear_regression/images/math/eq_hypothesis_1var.png)
 
 **Cost function:**
 
-![Cost function J(theta)](../../data/ex1/images/math/eq_cost.png)
+![Cost function J(theta)](../../data/linear_regression/images/math/eq_cost.png)
 
 **Gradient descent** (update all `j` simultaneously, learning rate `α`):
 
-![Gradient descent update rule](../../data/ex1/images/math/eq_gradient_descent.png)
+![Gradient descent update rule](../../data/linear_regression/images/math/eq_gradient_descent.png)
 
 Vectorized:
 
-![Vectorized gradient descent update](../../data/ex1/images/math/eq_gradient_descent_vec.png)
+![Vectorized gradient descent update](../../data/linear_regression/images/math/eq_gradient_descent_vec.png)
 
-![Training data with the fitted line](../../data/ex1/images/ex1_fig_fit.png)
+![Training data with the fitted line](../../data/linear_regression/images/ex1_fig_fit.png)
 
 **Cost surface.** `J(θ)` is bowl-shaped with a single global minimum, at the `(θ₀, θ₁)` that gradient descent converges to.
 
-![Cost surface J(theta)](../../data/ex1/images/ex1_fig_surface.png)
+![Cost surface J(theta)](../../data/linear_regression/images/ex1_fig_surface.png)
 
-![Cost contours with the gradient descent solution](../../data/ex1/images/ex1_fig_contour.png)
+![Cost contours with the gradient descent solution](../../data/linear_regression/images/ex1_fig_contour.png)
 
 ## 2. Multiple variables
 
 Features `x₁, …, xₙ` (size, bedrooms), target `y` (price). Cost and update rule keep the same form, with `X ∈ ℝ^(m×(n+1))`:
 
-![Hypothesis for multiple variables](../../data/ex1/images/math/eq_hypothesis_multi.png)
+![Hypothesis for multiple variables](../../data/linear_regression/images/math/eq_hypothesis_multi.png)
 
 **Feature normalization.** For each feature `j`, with training mean `μⱼ` and sample standard deviation `σⱼ` (`ddof = 1`):
 
-![Feature normalization](../../data/ex1/images/math/eq_feature_normalization.png)
+![Feature normalization](../../data/linear_regression/images/math/eq_feature_normalization.png)
 
 A new input is scaled with the same `μⱼ, σⱼ` before predicting.
 
 **Learning rate.** Too small `α` converges slowly. Too large `α` makes `J` grow or diverge. Every rate starts from `θ = 0`.
 
-![Convergence of gradient descent at alpha = 0.01](../../data/ex1/images/ex1_fig_convergence.png)
+![Convergence of gradient descent at alpha = 0.01](../../data/linear_regression/images/ex1_fig_convergence.png)
 
-![Effect of the learning rate](../../data/ex1/images/ex1_fig_learning_rates.png)
+![Effect of the learning rate](../../data/linear_regression/images/ex1_fig_learning_rates.png)
 
 **Normal equation** (closed form, no scaling or iteration needed, but `X` still includes the column of ones):
 
-![Normal equation](../../data/ex1/images/math/eq_normal_equation.png)
+![Normal equation](../../data/linear_regression/images/math/eq_normal_equation.png)
 
 ## Reference values
 

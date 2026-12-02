@@ -1,7 +1,8 @@
 """Generate the figures for the ex1 notes.
 
-Uses data/ex1/data1.txt and data2.txt if they exist; otherwise falls back to
-synthetic data of the same shape, and marks the plots as illustrative.
+Uses data/linear_regression/food_truck_profits.npz and house_prices.npz if they
+exist; otherwise falls back to synthetic data of the same shape, and marks the
+plots as illustrative.
 """
 
 from pathlib import Path
@@ -13,13 +14,14 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 rng = np.random.default_rng(0)
-P1, P2 = "data/ex1/data1.txt", "data/ex1/data2.txt"
+P1 = "data/linear_regression/food_truck_profits.npz"
+P2 = "data/linear_regression/house_prices.npz"
 real1, real2 = Path(P1).exists(), Path(P2).exists()
 
 # ---- data: one variable (population, profit)
 if real1:
-    d = np.loadtxt(P1, delimiter=",")
-    x, y = d[:, 0], d[:, 1]
+    d = np.load(P1)
+    x, y = d["X"][:, 0], d["y"]
 else:
     x = np.clip(5 + rng.gamma(2, 1.8, 97), 5, 22.5)
     y = -3.6 + 1.17 * x + rng.normal(0, 3.0, x.size)
@@ -27,8 +29,8 @@ tag1 = "" if real1 else " (synthetic data)"
 
 # ---- data: two variables (size, bedrooms, price)
 if real2:
-    d = np.loadtxt(P2, delimiter=",")
-    x2, y2 = d[:, :-1], d[:, -1]
+    d = np.load(P2)
+    x2, y2 = d["X"], d["y"]
 else:
     size = rng.uniform(800, 4500, 47)
     beds = np.clip(np.round(size / 1000 + rng.normal(0, 0.8, 47)), 1, 5)

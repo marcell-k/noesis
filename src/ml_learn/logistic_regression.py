@@ -11,8 +11,8 @@ type Matrix = npt.NDArray[np.float64]
 # --- 1. Logistic regression ---
 
 # --- 1.1 Visualizing the data ---
-data = np.loadtxt("data/ex2/data1.txt", delimiter=",")
-x, y = data[:, :2], data[:, 2]  # exam scores, admitted (1) or not (0)
+data = np.load("data/logistic_regression/exam_admission.npz")
+x, y = data["X"], data["y"]  # exam scores, admitted (1) or not (0)
 
 
 def plot_data(x: Matrix, y: Vector) -> None:
@@ -138,8 +138,8 @@ def plot_data2(x: Matrix, y: Vector) -> None:
     plt.legend(loc="best")
 
 
-data = np.loadtxt("data/ex2/data2.txt", delimiter=",")
-x, y = data[:, :2], data[:, 2]
+data = np.load("data/logistic_regression/microchip_quality.npz")
+x, y = data["X"], data["y"]
 # plot_data2(x, y)
 # plt.show()
 

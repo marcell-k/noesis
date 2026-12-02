@@ -6,7 +6,6 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import nltk
 import numpy as np
-import scipy.io as si
 from numpy.typing import NDArray
 from sklearn.svm import SVC
 
@@ -60,7 +59,7 @@ def visualize_boundary(X: Array, y: Array, clf: SVC) -> None:
 # --- 1.1 Linear and 1.2 Gaussian kernel ---
 def compute(file_path: str, kernel: str = "rbf") -> None:
     """Plot a 2-D dataset, then fit and draw SVMs with C = 1 and C = 100 (sigma = 0.1)."""
-    a = si.loadmat(file_path)
+    a = np.load(file_path)
     X = np.array(a["X"], np.float64)
     y = np.array(a["y"].flatten(), np.float64)
 
@@ -85,12 +84,13 @@ def compute(file_path: str, kernel: str = "rbf") -> None:
     plt.show()
 
 
-compute("data/ex6/ex6data1.mat", kernel="linear")  # was rbf, notes use a linear kernel here
-compute("data/ex6/ex6data2.mat")
-compute("data/ex6/ex6data3.mat")
+# was rbf, notes use a linear kernel here
+compute("data/support_vector_machines/linear_boundary.npz", kernel="linear")
+compute("data/support_vector_machines/gaussian_boundary.npz")
+compute("data/support_vector_machines/validation_boundary.npz")
 
 # --- 1.2.3 Dataset 3: choose C and sigma on the validation set ---
-a = si.loadmat("data/ex6/ex6data3.mat")  # was ex6_octave/, not in the repo
+a = np.load("data/support_vector_machines/validation_boundary.npz")  # was ex6_octave/
 X = a["X"]
 y = a["y"].flatten()
 Xval = a["Xval"]
@@ -145,7 +145,7 @@ def read_file(filename: str) -> str:
 def get_vocab_list() -> dict[str, int]:
     """Read vocab.txt into a word -> 1-based index dict."""
     vocab: dict[str, int] = {}
-    for line in read_file("data/ex6/vocab.txt").splitlines():
+    for line in read_file("data/support_vector_machines/vocab.txt").splitlines():
         if "\t" in line:
             index, word = line.split("\t", 1)
             vocab[word.strip()] = int(index)
@@ -191,7 +191,7 @@ def process_email(email_contents: str) -> list[int]:
     return word_indices
 
 
-email_contents = read_file("data/ex6/emailSample1.txt")
+email_contents = read_file("data/support_vector_machines/emails/emailSample1.txt")
 print(email_contents)
 word_indices = process_email(email_contents)
 
@@ -211,11 +211,11 @@ print(features)  # expect length 1899, 45 non-zero entries
 
 # --- 2.3 Train SVM for spam classification ---
 # load in spam training set
-a = si.loadmat("data/ex6/spamTrain.mat")
+a = np.load("data/support_vector_machines/spam_train.npz")
 X = a["X"]
 y = a["y"].flatten()
 
-a = si.loadmat("data/ex6/spamTest.mat")
+a = np.load("data/support_vector_machines/spam_test.npz")
 Xtest = a["Xtest"]
 ytest = a["ytest"].flatten()
 # train data set
@@ -234,7 +234,7 @@ for i in range(15):
 
 # --- 2.5 Test on some examples ---
 for name in ("spamSample1", "spamSample2", "emailSample1", "emailSample2"):
-    text = read_file(f"data/ex6/{name}.txt")
+    text = read_file(f"data/support_vector_machines/emails/{name}.txt")
     print(text)
     features = email_features(process_email(text))
     print(clf.predict(features.reshape((1, len(features)))))  # 1 = spam

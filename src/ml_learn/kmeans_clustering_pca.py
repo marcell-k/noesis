@@ -5,7 +5,6 @@ lazy from collections.abc import Sequence
 
 import matplotlib.pyplot as plt
 import numpy as np
-import scipy.io as si
 from numpy.typing import NDArray
 
 if TYPE_CHECKING:
@@ -47,7 +46,7 @@ def distortion(X: Matrix, centroids: Matrix, idx: Labels) -> float:
     return float(np.mean(np.sum((X - centroids[idx]) ** 2, axis=1)))
 
 
-mat = si.loadmat("data/ex7/ex7data2.mat")
+mat = np.load("data/kmeans_clustering_pca/kmeans_toy.npz")
 X = mat["X"]
 
 # --- 1.1.1 Find closest centroids ---
@@ -128,7 +127,7 @@ def kmeans_init_centroids(X: Matrix, K: int) -> Matrix:
 # )
 
 # --- 1.4 Image compression with K-means ---
-mat = si.loadmat("data/ex7/bird_small.mat")
+mat = np.load("data/kmeans_clustering_pca/bird_small.npz")
 A = mat["A"] / 255  # (128, 128, 3)
 X_pix = A.reshape(-1, 3)  # (16384, 3), one RGB point per pixel
 
@@ -157,7 +156,7 @@ plt.show()
 
 # --- 2 Principal Component Analysis ---
 # --- 2.1 Example Dataset ---
-mat = si.loadmat("data/ex7/ex7data1.mat")
+mat = np.load("data/kmeans_clustering_pca/pca_toy.npz")
 X = mat["X"]
 
 
@@ -256,7 +255,7 @@ def display_data(
         fig.suptitle(title)
 
 
-mat = si.loadmat("data/ex7/ex7faces.mat")
+mat = np.load("data/kmeans_clustering_pca/faces.npz")
 X = mat["X"]  # (5000, 1024)
 display_data(X, title="Sample faces")
 

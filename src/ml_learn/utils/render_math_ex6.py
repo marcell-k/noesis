@@ -42,7 +42,9 @@ EQUATIONS: Final[dict[str, str]] = {
     "eq_word_indices": r"\mathrm{wordIndices} = \left[86, 916, 794, \dots, 531\right]",
 }
 
-OUTPUT_DIR: Final = Path(__file__).resolve().parents[3] / "data" / "ex6" / "images" / "math"
+OUTPUT_DIR: Final = (
+    Path(__file__).resolve().parents[3] / "data" / "support_vector_machines" / "images" / "math"
+)
 
 
 def render_equation(name: str, tex: str) -> Path:

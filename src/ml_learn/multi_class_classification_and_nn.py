@@ -3,7 +3,6 @@
 import matplotlib.pyplot as plt
 import numpy as np
 import numpy.typing as npt
-import scipy.io as si
 from scipy.optimize import fmin_cg
 
 type Matrix = npt.NDArray[np.float64]
@@ -12,7 +11,7 @@ type Vector = npt.NDArray[np.float64]
 # --- 1. Multi-class classification ---
 
 # --- 1.1 Dataset ---
-data = si.loadmat("data/ex3/ex3data1.mat")
+data = np.load("data/multi_class_classification/digits.npz")
 X = data["X"]  # (5000, 400), one flattened 20x20 image per row
 y = data["y"].flatten()  # (5000,)
 y[y == 10] = 0  # MATLAB has no index 0, so the digit 0 is labeled 10; map it back to 0
@@ -33,8 +32,8 @@ def display_data(X: Matrix) -> None:
     fig.subplots_adjust(hspace=0, wspace=0)
 
 
-# display_data(X)
-# plt.show()
+display_data(X)
+plt.show()
 
 
 # --- 1.3 Vectorizing regularized logistic regression ---
@@ -119,24 +118,24 @@ p = predict_one_vs_all(all_theta, X)
 print(f"Training accuracy: {np.mean(y == p) * 100:.2f}%.")
 
 # --- Misclassified examples ---
-# ic = np.flatnonzero(p != y)
-# plt.hist(y[ic], len(np.unique(y[ic])), range=(-0.5, 9.5))
-# plt.xlim(-0.5, 9.5)
-# plt.xlabel("Digit")
-# plt.ylabel("Number of incorrect predictions")
-# plt.show()
+ic = np.flatnonzero(p != y)
+plt.hist(y[ic], len(np.unique(y[ic])), range=(-0.5, 9.5))
+plt.xlim(-0.5, 9.5)
+plt.xlabel("Digit")
+plt.ylabel("Number of incorrect predictions")
+plt.show()
 
 
 # --- 2. Neural networks ---
 
 # --- 2.1 Model representation ---
-weights = si.loadmat("data/ex3/ex3weights.mat")
+weights = np.load("data/multi_class_classification/nn_weights.npz")
 theta1 = weights["Theta1"]  # (25, 401) input -> hidden
 theta2 = weights["Theta2"]  # (10, 26)  hidden -> output
 
 # Reload the data: part 1 remapped the labels to 0..9, but the network was trained
 # with labels 1..10, where 10 stands for the digit 0.
-data = si.loadmat("data/ex3/ex3data1.mat")
+data = np.load("data/multi_class_classification/digits.npz")
 X = data["X"]  # (5000, 400)
 y = data["y"].flatten()  # (5000,)
 
