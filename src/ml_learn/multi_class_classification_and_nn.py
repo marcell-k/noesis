@@ -1,4 +1,4 @@
-"""Exercise 3: multi-class classification and neural networks."""
+"""Multi-class classification and neural networks."""
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -7,7 +7,7 @@ import scipy.io as si
 from scipy.optimize import fmin_cg
 
 type Matrix = npt.NDArray[np.float64]
-type f64 = np.float64
+type Vector = npt.NDArray[np.float64]
 
 # --- 1. Multi-class classification ---
 
@@ -38,26 +38,27 @@ def display_data(X: Matrix) -> None:
 
 
 # --- 1.3 Vectorizing regularized logistic regression ---
+# NOTE: np.exp(-z) overflows for very negative z (RuntimeWarning). scipy.special.expit is safe.
 def sigmoid(z: Matrix) -> Matrix:
     """Sigmoid g(z) = 1 / (1 + e^-z), applied element-wise."""
     return 1 / (1 + np.exp(-z))
 
 
-def compute_cost_reg(theta: Matrix, X: Matrix, y: Matrix, lam: float) -> f64:
-    """Regularized logistic regression cost J(theta)."""
+def compute_cost_reg(theta: Vector, X: Matrix, y: Vector, lam: float) -> float:
+    """Regularized logistic regression cost J(theta); theta_0 is not penalized."""
     lams = np.ones(len(theta)) * lam
     lams[0] = 0.0  # zero out first element to not regularize theta_0
     m = len(y)  # number of samples
-    eps = 1e-15  # keeps log(1 - h) finite when h rounds to 1
+    eps = 1e-15  # keeps both logs finite when h rounds to 0 or 1
     htheta = sigmoid(np.dot(X, theta))
 
-    term1 = np.dot(np.log(htheta), y)
+    term1 = np.dot(np.log(htheta + eps), y)
     term2 = np.dot(np.log(1 - htheta + eps), (1 - y))
     term3 = np.sum(lams * theta**2) / (2 * m)
-    return -(term1 + term2) / m + term3
+    return float(-(term1 + term2) / m + term3)
 
 
-def compute_grad_reg(theta: Matrix, X: Matrix, y: Matrix, lam: float) -> Matrix:
+def compute_grad_reg(theta: Vector, X: Matrix, y: Vector, lam: float) -> Vector:
     """Gradient of the regularized cost with respect to theta."""
     lams = np.ones(len(theta)) * lam
     lams[0] = 0.0  # zero out first element to not regularize theta_0
@@ -67,7 +68,7 @@ def compute_grad_reg(theta: Matrix, X: Matrix, y: Matrix, lam: float) -> Matrix:
 
 
 # --- 1.4 One-vs-all classification ---
-def one_vs_all(X: Matrix, y: Matrix, num_labels: int, lam: float) -> Matrix:
+def one_vs_all(X: Matrix, y: Vector, num_labels: int, lam: float) -> Matrix:
     """Train one regularized logistic regression classifier per class.
 
     Args:
@@ -147,7 +148,7 @@ def add_bias(a: Matrix) -> Matrix:
 
 
 def predict_nn(theta1: Matrix, theta2: Matrix, X: Matrix) -> npt.NDArray[np.intp]:
-    """Predict digit labels with a forward pass through the trained network."""
+    """Predict digit labels (1..10) with a forward pass through the trained network."""
     inputs = add_bias(X)  # (m, 401)
     hidden = add_bias(sigmoid(inputs @ theta1.T))  # (m, 26)
     output = sigmoid(hidden @ theta2.T)  # (m, 10)

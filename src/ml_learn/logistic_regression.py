@@ -1,4 +1,4 @@
-"""Exercise 2: logistic regression and regularized logistic regression."""
+"""Logistic regression and regularized logistic regression."""
 
 import matplotlib.pyplot as plt
 import numpy as np

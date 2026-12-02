@@ -2,43 +2,25 @@
 
 ## Symbols
 
-| Symbol | Name | Meaning |
-|---|---|---|
-| `m` | number of examples | 5000 handwritten digit images |
-| `n` | number of features | 400 pixels per image |
-| `K` | number of classes | 10 digits |
-| `k` | class index | runs from 1 to K |
-| `x⁽ⁱ⁾` | input | the 400 pixel intensities of the i-th image, unrolled from the 20 × 20 grid |
-| `xⱼ⁽ⁱ⁾` | feature j | intensity of pixel j in example i |
-| `x₀` | bias feature | always 1 |
-| `y⁽ⁱ⁾` | label | the true digit of example i, from 1 to 10 (the digit 0 is stored as 10) |
-| `ŷ` | predicted label | the class the model outputs |
-| `θ` | parameters | weights of one logistic regression classifier, length n + 1 |
-| `θ⁽ᵏ⁾` | parameters of class k | weights of the classifier that separates class k from the rest |
-| `Θ` | parameter matrix | K × (n + 1) matrix whose row k is `θ⁽ᵏ⁾` |
-| `θ̃` | unregularized copy | `θ` with the first entry set to 0, so the bias is not penalized |
-| `g(z)` | sigmoid | squashes any real number into (0, 1) |
-| `h_θ(x)` | hypothesis | predicted probability that `y = 1` for one classifier |
-| `h_θ⁽ᵏ⁾(x)` | class-k hypothesis | predicted probability that the image is class k |
-| `P(y = k \| x; θ)` | probability | chance of class k given x under parameters θ |
-| `J(θ)` | cost | average log loss plus the regularization penalty |
-| `∂J/∂θⱼ` | partial derivative | how the cost changes with weight `θⱼ` |
-| `∇J(θ)` | gradient | vector of all the partial derivatives |
-| `λ` | regularization strength | how strongly large weights are penalized |
-| `X` | design matrix | m × (n + 1), one example per row, first column all 1s |
-| `y` (vector) | label vector | all m labels stacked |
-| `a⁽ˡ⁾` | activations | outputs of layer l for one example |
-| `z⁽ˡ⁾` | pre-activations | inputs to layer l's units, before the sigmoid |
-| `Θ⁽ˡ⁾` | weight matrix | maps layer l to layer l + 1 |
-| `A⁽ˡ⁾` | activation matrix | activations of layer l for all m examples, one per row |
-| `h_Θ(x)` | network output | vector of 10 values, one per digit |
-| `(h_Θ(x))ₖ` | output unit k | the network's score for digit k |
-| `arg max` | index of the maximum | the k with the largest value |
-| `Σ` | sum | add up the terms |
+| Symbol | Meaning |
+|---|---|
+| `m`, `n`, `K` | examples (5000), features (400 pixels), classes (10 digits) |
+| `x⁽ⁱ⁾`, `y⁽ⁱ⁾` | pixels of image i; its digit, 1 to 10 (digit 0 stored as 10) |
+| `θ`, `θ⁽ᵏ⁾` | weights of one classifier; of the classifier for class k |
+| `Θ` | K × (n + 1) matrix, row k is `θ⁽ᵏ⁾` (one-vs-all); or layer weights `Θ⁽ˡ⁾` (network) |
+| `θ̃` | `θ` with first entry 0, so bias is not penalized |
+| `g(z)` | sigmoid, squashes any real number into (0, 1) |
+| `h_θ(x)` | predicted probability that `y = 1` |
+| `J(θ)` | average log loss plus regularization penalty |
+| `λ` | regularization strength |
+| `X` | m × (n + 1), one example per row, first column all 1s |
+| `a⁽ˡ⁾`, `z⁽ˡ⁾` | activations and pre-activations of layer l |
+| `A⁽ˡ⁾` | activations of layer l for all m examples, one per row |
+| `h_Θ(x)` | network output, 10 values, one per digit |
 
 ## 1. Multi-class classification (one-vs-all)
 
-Data: 5000 handwritten digits, each a 20 × 20 grayscale image unrolled into a 400-dimensional vector. Row i of `X` is `(x⁽ⁱ⁾)ᵀ`, so `X` is 5000 × 400. The labels are `y⁽ⁱ⁾ ∈ {1, …, 10}`, with the digit 0 stored as 10.
+Data: 5000 handwritten digits, each a 20 × 20 grayscale image unrolled into 400 values. `X` is 5000 × 400. Labels are 1 to 10, with the digit 0 stored as 10. Part 1 of the code remaps 10 to 0; part 2 keeps 1 to 10 because the pretrained network expects it.
 
 ![Random examples from the dataset](../../data/ex3/images/ex3_fig_digits.png)
 
@@ -48,45 +30,39 @@ Data: 5000 handwritten digits, each a 20 × 20 grayscale image unrolled into a 4
 
 ![Hypothesis h(theta) = g(theta transpose x)](../../data/ex3/images/math/eq_hypothesis.png)
 
-**Sigmoid function:**
+**Sigmoid:**
 
 ![Sigmoid function g(z)](../../data/ex3/images/math/eq_sigmoid.png)
 
-**Cost function:**
+**Cost:**
 
 ![Cost function J(theta)](../../data/ex3/images/math/eq_cost.png)
 
 ### Vectorizing
 
-One matrix product gives the score `θᵀx⁽ⁱ⁾` of every example at once:
+One matrix product scores every example:
 
 ![X theta stacks all the scores](../../data/ex3/images/math/eq_xtheta.png)
 
-**Vectorized cost:**
-
 ![Vectorized cost](../../data/ex3/images/math/eq_cost_vec.png)
 
-**Gradient**, one component at a time:
+Gradient, per component and vectorized:
 
 ![Gradient component](../../data/ex3/images/math/eq_gradient.png)
-
-**Vectorized gradient**, all components in one expression:
 
 ![Vectorized gradient](../../data/ex3/images/math/eq_gradient_vec.png)
 
 ### Regularization
 
-Add a penalty on the weights. The sum starts at `j = 1`, so `θ₀` (the bias) is **not** regularized:
+The penalty sum starts at `j = 1`, so `θ₀` (bias) is **not** regularized:
 
 ![Regularized cost function](../../data/ex3/images/math/eq_cost_reg.png)
-
-**Regularized gradient:**
 
 ![Gradient for j = 0](../../data/ex3/images/math/eq_gradient_reg_j0.png)
 
 ![Gradient for j >= 1](../../data/ex3/images/math/eq_gradient_reg_j1.png)
 
-**Vectorized**, with `θ̃` equal to `θ` except that its first entry is 0:
+Vectorized, with `θ̃` equal to `θ` except first entry 0:
 
 ![Vectorized regularized gradient](../../data/ex3/images/math/eq_gradient_reg_vec.png)
 
@@ -94,13 +70,11 @@ Add a penalty on the weights. The sum starts at `j = 1`, so `θ₀` (the bias) i
 
 ### One-vs-all
 
-Train one regularized classifier per class. For classifier k, relabel the data so that images of class k get label 1 and all other images get label 0. Classifier k then estimates the probability of its own class:
+Train one regularized classifier per class. For class k, relabel images of class k as 1 and all others as 0:
 
 ![Classifier for class k](../../data/ex3/images/math/eq_ova_classifier.png)
 
-Stacking the K parameter vectors as rows gives a single matrix `Θ` of shape `K × (n + 1)`, here 10 × 401.
-
-**Prediction.** Compute every classifier's probability and pick the class with the highest one:
+Stack the K vectors as rows into `Θ`, 10 × 401. Predict the class with the highest probability:
 
 ![One-vs-all prediction](../../data/ex3/images/math/eq_ova_prediction.png)
 
@@ -108,11 +82,11 @@ Stacking the K parameter vectors as rows gives a single matrix `Θ` of shape `K 
 
 ## 2. Neural networks
 
-Logistic regression is a linear classifier. A neural network adds a hidden layer, so it can represent non-linear hypotheses using the same pixel inputs.
+Logistic regression is linear. A hidden layer lets the model represent non-linear hypotheses from the same pixels. Here the weights are pretrained, only the forward pass is needed.
 
-**Architecture:** three layers. Each non-output layer also has a bias unit that always outputs +1.
+Three layers. Each non-output layer has a bias unit that outputs +1.
 
-| Layer | Units | Weights to the next layer |
+| Layer | Units | Weights to next layer |
 |---|---|---|
 | Input | 400 (+ bias) | `Θ⁽¹⁾`: 25 × 401 |
 | Hidden | 25 (+ bias) | `Θ⁽²⁾`: 10 × 26 |
@@ -124,7 +98,7 @@ Row j of `Θ⁽ˡ⁾` holds the weights of unit j in the next layer.
 
 ### Feedforward propagation
 
-For one example, the activations are computed layer by layer. Before each multiplication a bias entry `a₀ = 1` is added to the activation vector:
+Add bias entry `a₀ = 1` before each multiplication:
 
 ![Input activation](../../data/ex3/images/math/eq_nn_a1.png)
 
@@ -136,7 +110,7 @@ For one example, the activations are computed layer by layer. Before each multip
 
 ![Output layer activation, the network output](../../data/ex3/images/math/eq_nn_a3.png)
 
-**For all m examples at once**, with one example per row, `A⁽¹⁾` is `X` with a column of ones. A column of ones is prepended to `A⁽²⁾` before the second product:
+All m examples at once, one per row; prepend a column of ones to `A⁽¹⁾` and `A⁽²⁾`:
 
 ![Hidden layer, all examples](../../data/ex3/images/math/eq_nn_vec_hidden.png)
 
@@ -144,6 +118,6 @@ For one example, the activations are computed layer by layer. Before each multip
 
 ### Prediction
 
-As in one-vs-all, the predicted label is the one with the largest output:
+Pick the largest output. Add 1 to the zero-based `argmax` index, labels run 1 to 10:
 
 ![Network prediction](../../data/ex3/images/math/eq_nn_prediction.png)
